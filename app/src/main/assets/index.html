@@ -18,6 +18,7 @@
             --accent-light: #e8f3ec;
             --gold: #c69f49;
             --gold-soft: rgba(198, 159, 73, 0.16);
+            --ruled-line: rgba(198, 159, 73, 0.42);
             --glass-bg: rgba(255, 255, 255, 0.72);
             --glass-selected: rgba(232, 243, 236, 0.9);
             --ayah-highlight: rgba(254, 240, 138, 0.72);
@@ -27,7 +28,8 @@
             --scroll-track: #efe8d8;
             --scroll-thumb: #c69f49;
             --scroll-thumb-hover: #1e5631;
-            --quran-font-size: clamp(22px, 3.2vw, 32px);
+            --quran-font-size: 28px;
+            --quran-line-step: 92px;
             --ui-font: "Noto Naskh Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
             --quran-font: "Amiri", "Scheherazade New", "Noto Naskh Arabic", "Traditional Arabic", serif;
         }
@@ -42,6 +44,7 @@
             --accent-light: #1e3a29;
             --gold: #d4af5a;
             --gold-soft: rgba(212, 175, 90, 0.18);
+            --ruled-line: rgba(212, 175, 90, 0.28);
             --glass-bg: rgba(30, 38, 33, 0.72);
             --glass-selected: rgba(30, 58, 41, 0.9);
             --ayah-highlight: rgba(74, 222, 128, 0.22);
@@ -584,7 +587,7 @@
             min-height: 0;
             direction: ltr;
             overflow-y: scroll;
-            padding: 6px 10px 14px 6px;
+            padding: 8px 10px 18px 6px;
             scroll-behavior: smooth;
             scrollbar-width: auto;
             scrollbar-color: var(--scroll-thumb) var(--scroll-track);
@@ -620,24 +623,36 @@
             font-size: clamp(1.5rem, 4vw, 2.15rem);
             font-weight: 700;
             text-align: center;
-            margin-bottom: 14px;
-            line-height: 1.8;
+            margin-bottom: 18px;
+            line-height: 2.1;
             color: var(--text-main);
         }
 
         .ayahs-text {
+            position: relative;
             font-family: var(--quran-font);
             font-size: var(--quran-font-size);
-            line-height: clamp(2.05, 4.2vw, 2.38);
+            line-height: var(--quran-line-step);
             text-align: justify;
             text-align-last: center;
-            word-spacing: 1px;
+            word-spacing: 2px;
+            padding-top: 10px;
+            padding-bottom: 10px;
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0,
+                transparent calc(var(--quran-line-step) - 1.5px),
+                var(--ruled-line) calc(var(--quran-line-step) - 1.5px),
+                var(--ruled-line) var(--quran-line-step)
+            );
+            background-origin: content-box;
+            background-clip: content-box;
         }
 
         .ayah-span {
             display: inline;
             cursor: pointer;
-            padding: 3px 5px;
+            padding: 4px 5px;
             border-radius: 8px;
             -webkit-box-decoration-break: clone;
             box-decoration-break: clone;
@@ -663,7 +678,7 @@
             font-size: 0.52em;
             font-weight: 700;
             color: var(--accent);
-            margin: 0 5px;
+            margin: 0 6px;
             width: 26px;
             height: 26px;
             vertical-align: middle;
@@ -919,7 +934,7 @@
 
     <script>
         const API_BASE = 'https://api.alquran.cloud/v1';
-        const CACHE_PREFIX = 'quran_cache_sd_v12_';
+        const CACHE_PREFIX = 'quran_cache_sd_v14_';
         const AUDIO_CACHE_NAME = 'quran_audio_cache_v1';
 
         const MODE_PROFILES = {
@@ -950,7 +965,7 @@
         let allSurahs = [];
         let currentSurahAyahs = [];
         let currentSurahNumber = 1;
-        let currentFontSize = 30;
+        let currentFontSize = 28;
         let currentProfileKey = 'ayah_select';
         let highlightedAyahIndex = null;
         let autoReadSequenceActive = false;
@@ -972,7 +987,13 @@
         const sidebarEl = document.getElementById('sidebar');
         const quranPageEl = document.getElementById('quranPage');
 
-        quranPageEl.style.setProperty('--quran-font-size', `${currentFontSize}px`);
+        function applyFontMetrics() {
+            const lineStep = Math.round(currentFontSize * 3.35);
+            quranPageEl.style.setProperty('--quran-font-size', `${currentFontSize}px`);
+            quranPageEl.style.setProperty('--quran-line-step', `${lineStep}px`);
+        }
+
+        applyFontMetrics();
 
         function syncThemeLabels() {
             const isDark = document.body.classList.contains('dark-mode');
@@ -1517,8 +1538,8 @@
         });
 
         function changeFontSize(delta) {
-            currentFontSize = Math.min(48, Math.max(20, currentFontSize + delta));
-            quranPageEl.style.setProperty('--quran-font-size', `${currentFontSize}px`);
+            currentFontSize = Math.min(44, Math.max(20, currentFontSize + delta));
+            applyFontMetrics();
         }
 
         function toggleDarkMode() {
